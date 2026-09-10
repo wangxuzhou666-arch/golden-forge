@@ -1,0 +1,41 @@
+{
+  "name": "summary-quality",
+  "version": "v1",
+  "notes": "Scoring a model that summarizes a support ticket thread for the engineer who picks it up next. Fabricated details and leaked customer identifiers are hard failures, not low scores.",
+  "hard_failures": ["fabricated_detail", "pii_leak"],
+  "dimensions": [
+    {
+      "key": "faithfulness",
+      "label": "1. Faithful to the thread",
+      "hint": "Every claim traceable to the thread. Judge the reading, not the writing.",
+      "levels": {
+        "1": "Contradicts the thread, or asserts something never stated",
+        "2": "Mostly traceable, one claim overstates what was said",
+        "3": "Every claim traceable, no overreach",
+        "4": "Every claim traceable and correctly weighted, minor points stay minor"
+      }
+    },
+    {
+      "key": "actionability",
+      "label": "2. Actionable for the next engineer",
+      "hint": "Can they start work from this without reopening the thread?",
+      "levels": {
+        "1": "Restates the complaint, no state and no next step",
+        "2": "States the problem, leaves the current state unclear",
+        "3": "Problem, current state, and what was already tried",
+        "4": "All of that plus the specific blocker, so work starts immediately"
+      }
+    },
+    {
+      "key": "concision",
+      "label": "3. Earns its length",
+      "hint": "Length is only a defect when it buries the point.",
+      "levels": {
+        "1": "Padded to the point that the key fact is hard to find",
+        "2": "Noticeably longer than it needs to be",
+        "3": "Tight, nothing obviously cuttable",
+        "4": "Tight and ordered so the key fact lands first"
+      }
+    }
+  ]
+}

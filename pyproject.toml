@@ -1,0 +1,20 @@
+[project]
+name = "golden-forge"
+version = "0.1.0"
+description = "Build LLM golden sets without losing your annotators, and tell judge variance apart from system variance"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Xuzhou Wang" }]
+keywords = ["llm", "eval", "golden-set", "annotation", "rubric"]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/wangxuzhou666-arch/golden-forge"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["goldenforge*"]

@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+dist/
+build/
+examples/*.html
+!examples/label_tool.html
+labels_*.json
+.DS_Store
