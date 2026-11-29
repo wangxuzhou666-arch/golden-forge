@@ -17,13 +17,19 @@ concurrency:
 jobs:
   unittest:
     name: unittest (Python ${{ matrix.python-version }})
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        # pyproject.toml declares requires-python >= 3.9, so the oldest supported version runs too.
-        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13", "3.14"]
+        os: [ubuntu-latest]
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+        # pyproject.toml declares requires-python >= 3.9, so the oldest supported
+        # version runs too. ubuntu-latest is 26.04, which actions/setup-python has
+        # no 3.9 build for; 24.04 still has 3.9.25 (checked 2026-11-29).
+        include:
+          - os: ubuntu-24.04
+            python-version: "3.9"
     steps:
       - uses: actions/checkout@v7
         with:
