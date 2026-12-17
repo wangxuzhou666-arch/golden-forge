@@ -83,7 +83,11 @@ def build_label_tool(
         "storage_key": storage_key or f"goldenforge:{rubric.name}:{rubric.version}",
     }
 
-    doc = _TEMPLATE.replace("__PAYLOAD__", json.dumps(payload, ensure_ascii=False))
+    # The payload is inlined into a <script> element. Writing every "<" as a
+    # unicode escape keeps a model output that contains "</script>" from ending
+    # that element early. JavaScript decodes the escape, so no text changes.
+    payload_js = json.dumps(payload, ensure_ascii=False).replace("<", "\\u003c")
+    doc = _TEMPLATE.replace("__PAYLOAD__", payload_js)
     out = Path(out_path)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(doc, encoding="utf-8")
@@ -201,8 +205,9 @@ function save(){
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){}
 }
 function esc(s){
-  return String(s == null ? "" : s).replace(/[&<>"]/g,
-    c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  // Attributes below are single quoted, so "'" has to be escaped as well.
+  return String(s == null ? "" : s).replace(/[&<>"']/g,
+    c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 // Deliberately minimal. Enough to make model output readable, no library.
 function md(src){
@@ -263,7 +268,9 @@ function refreshProgress(){
   document.getElementById("ndone").textContent = n;
   document.getElementById("ntot").textContent = P.examples.length;
   for (const e of P.examples){
-    const el = document.getElementById("card-" + CSS.escape(e.id));
+    // getElementById takes the raw id. CSS.escape is for selectors and turns
+    // an id that starts with a digit into one that never matches.
+    const el = document.getElementById("card-" + e.id);
     if (el) el.classList.toggle("done", isDone(e.id));
   }
 }
@@ -298,7 +305,9 @@ function renderCards(){
   host.addEventListener("change", ev => {
     const t = ev.target;
     if (t.type !== "radio") return;
-    const [id, key] = t.name.split("::");
+    // Split on the last "::" so an example id like "suite::17" stays whole.
+    const cut = t.name.lastIndexOf("::");
+    const id = t.name.slice(0, cut), key = t.name.slice(cut + 2);
     (state[id] = state[id] || {})[key] = Number(t.value);
     save(); refreshProgress();
   });

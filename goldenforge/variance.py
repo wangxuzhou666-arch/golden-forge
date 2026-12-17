@@ -66,6 +66,11 @@ def majority(values: Sequence, default=None):
     return default
 
 
+def _agreement(scores: List, maj) -> float:
+    """Share of runs that gave the majority score."""
+    return round(scores.count(maj) / len(scores), 4)
+
+
 def _spread(scores: Sequence) -> Optional[float]:
     nums = [s for s in scores if isinstance(s, (int, float)) and not isinstance(s, bool)]
     if len(nums) < 2:
@@ -79,7 +84,7 @@ def diagnose_case(runs: Sequence[Run]) -> CaseVerdict:
     case_id = runs[0].case_id
     scores = [r.score for r in runs]
     maj = majority(scores)
-    agreement = round(scores.count(maj) / len(scores), 4)
+    agreement = _agreement(scores, maj)
     outputs = [r.output for r in runs if r.output is not None]
     distinct = len(set(outputs)) if len(outputs) == len(runs) else None
 
@@ -153,13 +158,15 @@ def diagnose(runs: Sequence[Run], min_runs: int = 3) -> VarianceReport:
     verdicts = []
     for case_id, group in grouped.items():
         if len(group) < min_runs:
+            scores = [r.score for r in group]
+            maj = majority(scores)
             verdicts.append(CaseVerdict(
                 case_id=case_id,
                 diagnosis=UNDETERMINED,
-                scores=[r.score for r in group],
+                scores=scores,
                 distinct_outputs=None,
-                majority=majority([r.score for r in group]),
-                agreement=1.0 if len(group) == 1 else 0.0,
+                majority=maj,
+                agreement=_agreement(scores, maj),
                 advice="Only %d run(s). Majority of %d is the floor for a flaky "
                        "case; rerun before drawing any conclusion." % (len(group), min_runs),
                 spread=None,
